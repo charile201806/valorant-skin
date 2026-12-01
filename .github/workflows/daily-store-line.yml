@@ -1,0 +1,27 @@
+name: Daily VALORANT Store to LINE
+
+on:
+  schedule:
+    # 每天 00:00 UTC = 台灣時間 (UTC+8) 早上 08:00
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  notify-line:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch daily store and push to LINE
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          RIOT_SSID: ${{ secrets.RIOT_SSID }}
+          RIOT_SHARD: ${{ secrets.RIOT_SHARD || 'ap' }}
+        run: node scripts/daily-store-line.mjs
